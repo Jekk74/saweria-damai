@@ -73,22 +73,26 @@ app.post('/api/saweria', async (req, res) => {
             const tier = getTierStyle(finalAmount);
             const formattedNominal = `Rp ${finalAmount.toLocaleString('id-ID')}`;
 
-            await axios.post(process.env.DISCORD_WEBHOOK_URL, {
-                embeds: [
-                    {
-                        author: {
-                            name: `${tier.badge}  ${tier.label}`
-                        },
-                        title: `${donatorName}  •  ${formattedNominal}`,
-                        description: `> ${displayMessage.replace(/\n/g, '\n> ')}`,
-                        color: tier.color,
-                        footer: {
-                            text: 'Saweria Live Feed'
-                        },
-                        timestamp: new Date().toISOString()
-                    }
-                ]
-            });
+            await axios.post(
+                process.env.DISCORD_WEBHOOK_URL,
+                {
+                    embeds: [
+                        {
+                            author: {
+                                name: `${tier.badge}  ${tier.label}`
+                            },
+                            title: `${donatorName}  •  ${formattedNominal}`,
+                            description: `> ${displayMessage.replace(/\n/g, '\n> ')}`,
+                            color: tier.color,
+                            footer: {
+                                text: 'Saweria Live Feed'
+                            },
+                            timestamp: new Date().toISOString()
+                        }
+                    ]
+                },
+                { timeout: 4000 }
+            );
         }
 
         res.status(200).send('OK');
