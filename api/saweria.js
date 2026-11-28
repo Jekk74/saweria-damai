@@ -74,7 +74,7 @@ app.post('/api/saweria', async (req, res) => {
             const formattedNominal = `Rp ${finalAmount.toLocaleString('id-ID')}`;
 
             await axios.post(process.env.DISCORD_WEBHOOK_URL, {
-                username: 'Saweria • JK Studio',
+                username: 'Dukungan • DEMAI',
                 avatar_url: 'https://saweria.co/favicon.ico',
                 embeds: [
                     {
