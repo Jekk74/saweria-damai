@@ -7,6 +7,28 @@ app.use(express.json());
 let donationQueue = [];
 const processedIds = new Set();
 
+function getTierStyle(amount) {
+    if (amount >= 500000) {
+        return {
+            color: 0xF43F5E,
+            label: 'SULTAN SUPPORT',
+            badge: '👑'
+        };
+    }
+    if (amount >= 100000) {
+        return {
+            color: 0xFB923C,
+            label: 'TOP SUPPORT',
+            badge: '🔥'
+        };
+    }
+    return {
+        color: 0xFACC15,
+        label: 'SAWERIA SUPPORT',
+        badge: '💛'
+    };
+}
+
 app.post('/api/saweria', async (req, res) => {
     try {
         const donationData = req.body.data || req.body;
@@ -30,11 +52,16 @@ app.post('/api/saweria', async (req, res) => {
             ? parseInt(rawAmount.replace(/[^0-9]/g, ''), 10)
             : Number(rawAmount);
 
+        const finalAmount = isNaN(cleanAmount) ? 0 : cleanAmount;
+        const donatorName = donationData.donator_name || donationData.sender_name || 'Someone';
+        const rawMessage = (donationData.message || '').trim();
+        const displayMessage = rawMessage !== '' ? rawMessage : 'Mengirim dukungan via Saweria.';
+
         const newDonation = {
             id: donationId,
-            donator_name: donationData.donator_name || donationData.sender_name || "Someone",
-            amount: isNaN(cleanAmount) ? 0 : cleanAmount,
-            message: donationData.message || "Tanpa pesan."
+            donator_name: donatorName,
+            amount: finalAmount,
+            message: displayMessage
         };
 
         donationQueue.push(newDonation);
@@ -43,23 +70,32 @@ app.post('/api/saweria', async (req, res) => {
         }
 
         if (process.env.DISCORD_WEBHOOK_URL) {
+            const tier = getTierStyle(finalAmount);
+            const formattedNominal = `Rp ${finalAmount.toLocaleString('id-ID')}`;
+
             await axios.post(process.env.DISCORD_WEBHOOK_URL, {
-                embeds: [{
-                    title: "🎉 Donasi Saweria Baru!",
-                    color: 3066993,
-                    fields: [
-                        { name: "Pengirim", value: newDonation.donator_name, inline: true },
-                        { name: "Nominal", value: `Rp ${newDonation.amount.toLocaleString('id-ID')}`, inline: true },
-                        { name: "Pesan", value: newDonation.message, inline: false }
-                    ],
-                    timestamp: new Date()
-                }]
+                username: 'Saweria • JK Studio',
+                avatar_url: 'https://saweria.co/favicon.ico',
+                embeds: [
+                    {
+                        author: {
+                            name: `${tier.badge}  ${tier.label}`
+                        },
+                        title: `${donatorName}  •  ${formattedNominal}`,
+                        description: `> ${displayMessage.replace(/\n/g, '\n> ')}`,
+                        color: tier.color,
+                        footer: {
+                            text: 'Saweria Live Feed'
+                        },
+                        timestamp: new Date().toISOString()
+                    }
+                ]
             });
         }
 
         res.status(200).send('OK');
     } catch (error) {
-        console.error("Error di server:", error);
+        console.error('Error di server:', error);
         res.status(500).send('Internal Server Error');
     }
 });
