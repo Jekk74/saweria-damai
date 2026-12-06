@@ -4,7 +4,6 @@ const axios = require('axios');
 const app = express();
 app.use(express.json());
 
-const MIN_ROBLOX_NOTIF = 10000;
 let donationQueue = [];
 const processedIds = new Set();
 
@@ -58,18 +57,16 @@ app.post('/api/saweria', async (req, res) => {
         const rawMessage = (donationData.message || '').trim();
         const displayMessage = rawMessage !== '' ? rawMessage : 'Mengirim dukungan via Saweria.';
 
-        if (finalAmount >= MIN_ROBLOX_NOTIF) {
-            const newDonation = {
-                id: donationId,
-                donator_name: donatorName,
-                amount: finalAmount,
-                message: displayMessage
-            };
+        const newDonation = {
+            id: donationId,
+            donator_name: donatorName,
+            amount: finalAmount,
+            message: displayMessage
+        };
 
-            donationQueue.push(newDonation);
-            if (donationQueue.length > 50) {
-                donationQueue.shift();
-            }
+        donationQueue.push(newDonation);
+        if (donationQueue.length > 50) {
+            donationQueue.shift();
         }
 
         if (process.env.DISCORD_WEBHOOK_URL) {
